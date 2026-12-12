@@ -2,7 +2,7 @@ import express from 'express';import crypto from 'crypto';import QRCode from 'qr
 import rateLimit from 'express-rate-limit';
 import {DisconnectReason} from './baileys.js';
 import {encState,newId,idFor,initStore,removeSession} from './store.js';
-import {createSocket,adopt,send} from './sessions.js';
+import {createSocket,adopt,send,getSession} from './sessions.js';
 import {api} from './api.js';
 await initStore();
 const app=express(),pending=new Map();
@@ -30,10 +30,19 @@ async function connect(t){
         const phone=sock.user.id.split(/[:@]/)[0],sid=idFor(phone);
         await auth.rename(sid);s.id=sid;
         adopt(sid,sock);s.sock=null;
-        // Court délai : WhatsApp synchronise les clés juste après la liaison
-        await new Promise(r=>setTimeout(r,5000));
+        // WhatsApp synchronise juste après la liaison : on patiente, et on réessaie si besoin
         const self=phone+'@s.whatsapp.net';
-        await send(sock,self,sid);
+        let ok=false;
+        for(let n=1;n<=4&&!ok;n++){
+          await new Promise(r=>setTimeout(r,5000));
+          try{
+            const wa=await getSession(sid);
+            if(!wa?.open)throw new Error('WhatsApp non connecté');
+            await send(wa.sock,self,sid);ok=true;
+            console.log('[wa] session ID envoyée à',phone.slice(0,5)+'***');
+          }catch(e){console.error('[wa] envoi, essai '+n+'/4 :',e.message)}
+        }
+        if(!ok)throw new Error('session ID non envoyée');
         s.status='connected';
       }
       if(connection==='close'){
@@ -61,4 +70,4 @@ app.get('/api/status/:t',(req,res)=>{
   res.json({status:s.status,reason:s.reason,qr:s.qr,code:s.code});
 });
 setInterval(()=>{for(const [t,s] of pending)if(Date.now()-s.at>(s.status==='connected'?60:10)*60_000)drop(t,s)},60_000);
-app.listen(process.env.PORT||3000,()=>console.log('MARPATI WhatsApp : http://localhost:'+(process.env.PORT||3000)));
+app.listen(process.env.PORT||3000,()=>console.log('MARPATI v2 (envoi de la session ID) : http://localhost:'+(process.env.PORT||3000)));
