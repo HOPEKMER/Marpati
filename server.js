@@ -1,6 +1,6 @@
 import express from 'express';import fs from 'fs';import crypto from 'crypto';import pino from 'pino';import QRCode from 'qrcode';
 import rateLimit from 'express-rate-limit';
-import {makeWASocket,DisconnectReason,fetchLatestBaileysVersion} from './baileys.js';
+import {makeWASocket,Browsers,DisconnectReason,fetchLatestBaileysVersion} from './baileys.js';
 import {encState,newId,initStore,removeSession} from './store.js';
 await initStore();
 const app=express(),pending=new Map(),log=pino({level:'silent'});
@@ -10,15 +10,16 @@ app.use('/api',rateLimit({windowMs:60_000,max:30}));
 const drop=(t,s)=>{try{s.sock?.end()}catch{}if(s.status!=='connected')removeSession(s.id).catch(()=>{});pending.delete(t)};
 async function connect(t){
   const s=pending.get(t);if(!s)return;
-  const {state,saveCreds}=await encState(s.id);
+  const {state,saveCreds}=s.auth||(s.auth=await encState(s.id));
   const {version}=await fetchLatestBaileysVersion();
-  const sock=makeWASocket({version,auth:state,logger:log,printQRInTerminal:false,browser:['MARPATI','Chrome','1.0']});
+  const sock=makeWASocket({version,auth:state,logger:log,printQRInTerminal:false,browser:Browsers.ubuntu('Chrome'),syncFullHistory:false,markOnlineOnConnect:false});
   s.sock=sock;sock.ev.on('creds.update',saveCreds);
   sock.ev.on('connection.update',async({connection,lastDisconnect,qr})=>{
     try{
+      if(connection)console.log('[wa]',s.id.slice(-6),connection,lastDisconnect?.error?.output?.statusCode??'');
       if(qr){
         if(s.method==='qr')s.qr=await QRCode.toDataURL(qr,{margin:1,width:280});
-        else if(!s.code&&!state.creds.registered)s.code=await sock.requestPairingCode(s.phone);
+        else if(!s.code&&!state.creds.registered){s.code=await sock.requestPairingCode(s.phone);console.log('[wa]',s.id.slice(-6),'code généré pour',s.phone.slice(0,5)+'***')}
       }
       if(connection==='open'){s.status='connected';s.qr=s.code=null;setTimeout(()=>{try{sock.end()}catch{}},2000)}
       if(connection==='close'&&s.status!=='connected'){
