@@ -1,5 +1,5 @@
 import fs from 'fs';import path from 'path';import crypto from 'crypto';import pg from 'pg';
-import { initAuthCreds, BufferJSON, proto } from '@whiskeysockets/baileys';
+import { initAuthCreds, BufferJSON, proto } from './baileys.js';
 export const PREFIX='MARPATI_VITIHEN_MELRONE_';
 export const newId=()=>PREFIX+crypto.randomBytes(16).toString('hex');
 export const validId=id=>new RegExp('^'+PREFIX+'[a-f0-9]{32}$').test(id||'');

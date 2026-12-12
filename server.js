@@ -1,6 +1,6 @@
 import express from 'express';import fs from 'fs';import crypto from 'crypto';import pino from 'pino';import QRCode from 'qrcode';
 import rateLimit from 'express-rate-limit';
-import makeWASocket,{DisconnectReason,fetchLatestBaileysVersion} from '@whiskeysockets/baileys';
+import {makeWASocket,DisconnectReason,fetchLatestBaileysVersion} from './baileys.js';
 import {encState,newId,initStore,removeSession} from './store.js';
 await initStore();
 const app=express(),pending=new Map(),log=pino({level:'silent'});

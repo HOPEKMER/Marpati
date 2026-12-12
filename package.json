@@ -7,7 +7,7 @@
   "dev": "node --env-file=.env server.js"
  },
  "dependencies": {
-  "@whiskeysockets/baileys": "^6.7.9",
+  "@whiskeysockets/baileys": "6.7.22",
   "express": "^4.19.2",
   "express-rate-limit": "^7.4.0",
   "pino": "^9.3.2",
@@ -15,6 +15,7 @@
   "pg": "^8.12.0"
  },
  "engines": {
-  "node": ">=20"
- }
+  "node": "20.x"
+ },
+ "license": "UNLICENSED"
 }
