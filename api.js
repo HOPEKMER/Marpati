@@ -20,7 +20,7 @@ api.post('/send',async(req,res,next)=>{
     const to=String(req.body?.to||''),text=String(req.body?.text||'');
     const jid=/@(s\.whatsapp\.net|g\.us|lid)$/.test(to)?to:to.replace(/\D/g,'')+'@s.whatsapp.net';
     if(!/^[\d-]{8,}@/.test(jid)||!text||text.length>4096)return res.status(400).json({error:'Champs "to" ou "text" invalides'});
-    res.json({id:await send(req.wa.sock,jid,text)});
+    res.json({id:(await send(req.wa.sock,jid,text)).key.id});
   }catch(e){next(e)}
 });
 // Messages reçus depuis le dernier appel

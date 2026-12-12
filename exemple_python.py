@@ -1,8 +1,8 @@
 # pip install requests
 import os, time, requests
 
-URL = os.environ["MARPATI_URL"].rstrip("/")  # ex : https://mon-service.onrender.com
-HEADERS = {"Authorization": "Bearer " + os.environ["MARPATI_SESSION_ID"]}
+URL = os.environ["MAPARTI_URL"].rstrip("/")  # ex : https://mon-service.onrender.com
+HEADERS = {"Authorization": "Bearer " + os.environ["MAPARTI_SESSION_ID"]}
 
 
 def envoyer(numero, texte):

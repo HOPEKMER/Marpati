@@ -12,11 +12,11 @@ export async function createSocket(auth){
   return sock;
 }
 
-export async function send(sock,jid,text){
-  const m=await sock.sendMessage(jid,{text});
+export async function send(sock,jid,text,options){
+  const m=await sock.sendMessage(jid,{text},options);
   sent.set(m.key.id,m.message);
   if(sent.size>500)sent.delete(sent.keys().next().value);
-  return m.key.id;
+  return m;
 }
 
 // Enregistre une connexion, écoute les messages reçus et reconnecte si besoin

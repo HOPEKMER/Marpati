@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="MARPATI, assistant commercial intelligent" width="100%">
+<img src="assets/banner.svg" alt="MAPARTI, assistant commercial intelligent" width="100%">
 
 <br>
 
-<a href="https://whatsapp.com/channel/0029Vb9H5gR8fewwoF0UUQ1E"><img src="assets/btn-whatsapp.svg" alt="Rejoindre la chaîne WhatsApp MARPATI" width="400"></a>
+<a href="https://whatsapp.com/channel/0029Vb9H5gR8fewwoF0UUQ1E"><img src="assets/btn-whatsapp.svg" alt="Rejoindre la chaîne WhatsApp MAPARTI" width="400"></a>
 
 <br>
 
@@ -16,7 +16,7 @@
 
 ## ✨ À propos
 
-**MARPATI** est un progiciel commercial intelligent. Ce dépôt contient le module de **connexion WhatsApp** : l'utilisateur saisit son numéro (ou scanne un QR code), lie son WhatsApp, puis reçoit un identifiant de session `MARPATI_VITIHEN_MELRONE_…` à utiliser avec son programme.
+**MAPARTI** est un progiciel commercial intelligent. Ce dépôt contient le module de **connexion WhatsApp** : l'utilisateur saisit son numéro (ou scanne un QR code), lie son WhatsApp, puis reçoit un identifiant de session `MARPATI_VITIHEN_MELRONE_…` à utiliser avec son programme.
 
 ## 🚀 Fonctionnalités
 
@@ -24,11 +24,11 @@
 - 📱 **QR code** à scanner depuis *Appareils connectés*
 - 🪪 **ID de session unique** : une simple référence, jamais les identifiants eux-mêmes
 - 🔐 **Identifiants chiffrés** (AES-256-GCM) et stockés dans PostgreSQL
-- 🎨 Page animée, responsive, aux couleurs MARPATI
+- 🎨 Page animée, responsive, aux couleurs MAPARTI
 
 ## 🐍 Utilisation depuis Python
 
-La session ID (200 caractères) arrive dans votre discussion WhatsApp avec vous-même. Définissez `MARPATI_SESSION_ID` et `MARPATI_URL`, puis lancez `exemple_python.py`.
+La session ID (200 caractères) arrive dans votre discussion WhatsApp avec vous-même. Définissez `MAPARTI_SESSION_ID` et `MAPARTI_URL`, puis lancez `exemple_python.py`.
 
 | Route | Rôle |
 |---|---|
@@ -82,8 +82,8 @@ render.yaml      déploiement automatique (service + base)
 
 <img src="assets/divider.svg" alt="" width="600">
 
-<a href="https://whatsapp.com/channel/0029Vb9H5gR8fewwoF0UUQ1E"><img src="assets/btn-whatsapp.svg" alt="Rejoindre la chaîne WhatsApp MARPATI" width="340"></a>
+<a href="https://whatsapp.com/channel/0029Vb9H5gR8fewwoF0UUQ1E"><img src="assets/btn-whatsapp.svg" alt="Rejoindre la chaîne WhatsApp MAPARTI" width="340"></a>
 
-<sub>© 2026 MARPATI · Cameroun</sub>
+<sub>© 2026 MAPARTI · Cameroun</sub>
 
 </div>
