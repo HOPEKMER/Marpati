@@ -58,7 +58,7 @@ h1{font-size:clamp(28px,5.2vw,54px);line-height:1.12;font-weight:800;max-width:9
 .wrap{position:relative;border-radius:28px;padding:2px;overflow:hidden}
 .wrap::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 60%,var(--o2),var(--o3),transparent);animation:spin 5s linear infinite}
 .card{position:relative;background:#0e0a07;border-radius:26px;padding:30px 26px}
-.ch{display:flex;align-items:center;gap:12px;margin-bottom:18px}.ch img{width:54px;height:54px;mix-blend-mode:screen;animation:float 5s ease-in-out infinite,glow 3.6s ease-in-out infinite}.card h1{font-size:24px;margin:0 0 6px;animation:none;text-align:left}
+.ch{display:flex;align-items:center;gap:12px;margin-bottom:18px}.ch img{width:54px;height:54px;animation:float 5s ease-in-out infinite,glow 3.6s ease-in-out infinite}.card h1{font-size:24px;margin:0 0 6px;animation:none;text-align:left}
 p.s{color:var(--mut);font-size:14px;line-height:1.6;margin-bottom:20px}
 .tabs{display:flex;background:rgba(255,255,255,.06);border-radius:999px;padding:4px;margin-bottom:20px}
 .tabs button{flex:1;border:0;background:none;padding:10px;border-radius:999px;font:700 14px Manrope,sans-serif;color:var(--mut);cursor:pointer;transition:.3s}
@@ -67,7 +67,7 @@ label{font-size:13px;color:var(--mut)}
 input{width:100%;padding:14px 16px;border:1px solid rgba(255,170,42,.3);border-radius:14px;font:16px Manrope,sans-serif;background:rgba(255,255,255,.05);margin:6px 0 18px;color:var(--cream);outline:0;transition:.3s}
 input:focus{border-color:var(--o3);box-shadow:0 0 0 4px rgba(255,170,42,.15)}
 .card .btn{width:100%;justify-content:center}.card .btn:disabled{opacity:.6}.btn.l{background:rgba(255,255,255,.08);margin-top:12px;box-shadow:none}
-.code{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.code{cursor:pointer;display:flex;gap:6px;justify-content:center;margin:14px 0}
 .code span{width:34px;height:48px;border-radius:10px;background:rgba(255,170,42,.12);border:1px solid rgba(255,170,42,.4);display:flex;align-items:center;justify-content:center;font:700 22px monospace;color:var(--o3);animation:pop .5s both}
 .code i{align-self:center;font-style:normal;color:var(--mut)}
 ol{padding-left:20px;font-size:14px;line-height:1.8;color:var(--mut);margin-top:10px;text-align:left}
@@ -135,7 +135,7 @@ html{overflow-x:hidden}.qr{max-width:100%;height:auto}
 <div id="ph"><label for="phone">Numéro WhatsApp avec indicatif pays (avec ou sans +)</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="+237 6 70 00 00 00"></div>
 <div id="err" class="err"></div><button class="btn b1" id="go">Obtenir mon code</button>
 <div class="note">Un code ou QR est valable quelques minutes. La liaison passe par WhatsApp Web (non officielle) : utilisez si possible un numéro dédié.</div></div>
-<div id="v2" class="hide"><h1 id="h2"></h1><div id="w" class="c"><p class="s">Préparation en cours…</p></div><div id="cb" class="c hide"><div class="code" id="cd"></div><ol><li>Ouvrez WhatsApp sur votre téléphone</li><li>Appareils connectés, puis Connecter un appareil</li><li>Choisissez « Connecter avec un numéro de téléphone »</li><li>Saisissez ce code</li></ol></div>
+<div id="v2" class="hide"><h1 id="h2"></h1><div id="w" class="c"><p class="s">Préparation en cours…</p></div><div id="cb" class="c hide"><div class="code" id="cd" title="Toucher pour copier"></div><button class="btn b1" id="cpc" type="button">Copier le code</button><ol><li>Ouvrez WhatsApp sur votre téléphone</li><li>Appareils connectés, puis Connecter un appareil</li><li>Choisissez « Connecter avec un numéro de téléphone »</li><li>Saisissez ce code</li></ol></div>
 <div id="qb" class="c hide"><img id="qi" class="qr" width="260" height="260" alt="QR code"><ol><li>Ouvrez WhatsApp sur votre téléphone</li><li>Appareils connectés, puis Connecter un appareil</li><li>Scannez ce QR code</li></ol></div>
 <button class="btn l" id="back">Annuler</button></div>
 <div id="v3" class="hide"><h1>✅ WhatsApp connecté</h1><p class="s">Voici votre identifiant de session MARPATI. Gardez-le privé.</p><div class="id" id="sid"></div>
@@ -143,7 +143,7 @@ html{overflow-x:hidden}.qr{max-width:100%;height:auto}
 </div></div></div></div>
 <footer>© 2026 MARPATI · Cameroun</footer>
 <script>
-const $=s=>document.querySelector(s);let method='code',timer=null;
+const $=s=>document.querySelector(s);let method='code',timer=null,lastCode='';
 for(let i=0;i<46;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;$('#stars').appendChild(s)}
 const modal=$('#modal');
 function openM(){modal.classList.add('open');document.body.classList.add('lock');setTimeout(()=>$('#phone').focus({preventScroll:true}),400)}
@@ -163,8 +163,11 @@ function poll(t){clearInterval(timer);timer=setInterval(async()=>{
  try{const r=await fetch('/api/status/'+t);const j=await r.json();
   if(j.status==='connected'){clearInterval(timer);$('#sid').textContent=j.sessionId;$('#env').textContent='MARPATI_SESSION_ID='+j.sessionId;show('v3');return}
   if(j.status==='failed'||j.status==='expired'){clearInterval(timer);show('v1');err('La connexion a échoué ou expiré. Réessayez.');return}
-  if(j.code){$('#w').classList.add('hide');$('#cb').classList.remove('hide');$('#cd').innerHTML=j.code.split('').map((c,i)=>(i===4?'<i>-</i>':'')+'<span style="animation-delay:'+i*.06+'s">'+c+'</span>').join('')}
+  if(j.code){lastCode=j.code;$('#w').classList.add('hide');$('#cb').classList.remove('hide');$('#cd').innerHTML=j.code.split('').map((c,i)=>(i===4?'<i>-</i>':'')+'<span style="animation-delay:'+i*.06+'s">'+c+'</span>').join('')}
   if(j.qr){$('#w').classList.add('hide');$('#qb').classList.remove('hide');$('#qi').src=j.qr}
  }catch{}},2000)}
-$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#sid').textContent);$('#cp').textContent='Copié ✔'}catch{}};
+async function copyTxt(t,btn,label){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch{}a.remove()}btn.textContent='Copié ✔';setTimeout(()=>btn.textContent=label,2000)}
+$('#cp').onclick=()=>copyTxt($('#sid').textContent,$('#cp'),'Copier l’identifiant');
+$('#cpc').onclick=()=>copyTxt(lastCode,$('#cpc'),'Copier le code');
+$('#cd').onclick=()=>copyTxt(lastCode,$('#cpc'),'Copier le code');
 </script></body></html>
