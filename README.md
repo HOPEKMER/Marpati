@@ -26,6 +26,18 @@
 - 🔐 **Identifiants chiffrés** (AES-256-GCM) et stockés dans PostgreSQL
 - 🎨 Page animée, responsive, aux couleurs MARPATI
 
+## 🐍 Utilisation depuis Python
+
+La session ID (200 caractères) arrive dans votre discussion WhatsApp avec vous-même. Définissez `MARPATI_SESSION_ID` et `MARPATI_URL`, puis lancez `exemple_python.py`.
+
+| Route | Rôle |
+|---|---|
+| `GET /v1/status` | État de la connexion |
+| `POST /v1/send` | Envoyer `{"to": "2376…", "text": "…"}` |
+| `GET /v1/messages` | Messages reçus depuis le dernier appel |
+
+Toutes demandent l'en-tête `Authorization: Bearer <session ID>`.
+
 ## ☁️ Déploiement sur Render
 
 1. Poussez ce dépôt sur GitHub.

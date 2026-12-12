@@ -138,8 +138,7 @@ html{overflow-x:hidden}.qr{max-width:100%;height:auto}
 <div id="v2" class="hide"><h1 id="h2"></h1><div id="w" class="c"><p class="s">Préparation en cours…</p></div><div id="cb" class="c hide"><div class="code" id="cd" title="Toucher pour copier"></div><button class="btn b1" id="cpc" type="button">Copier le code</button><ol><li>Ouvrez WhatsApp sur votre téléphone</li><li>Appareils connectés, puis Connecter un appareil</li><li>Choisissez « Connecter avec un numéro de téléphone »</li><li>Saisissez ce code</li></ol></div>
 <div id="qb" class="c hide"><img id="qi" class="qr" width="260" height="260" alt="QR code"><ol><li>Ouvrez WhatsApp sur votre téléphone</li><li>Appareils connectés, puis Connecter un appareil</li><li>Scannez ce QR code</li></ol></div>
 <button class="btn l" id="back">Annuler</button></div>
-<div id="v3" class="hide"><h1>✅ WhatsApp connecté</h1><p class="s">Voici votre identifiant de session MARPATI. Gardez-le privé.</p><div class="id" id="sid"></div>
-<button class="btn b1" id="cp">Copier l’identifiant</button><div class="note"><b>Variable d’environnement :</b><br><code id="env"></code></div><button class="btn l" id="again" type="button">Nouvelle connexion</button></div>
+<div id="v3" class="hide"><h1>✅ WhatsApp connecté</h1><p class="s">Votre identifiant de session vient d’être envoyé dans votre WhatsApp, dans la discussion avec vous-même. Gardez-le privé.</p><div class="note"><b>Variable d’environnement :</b><br><code>MARPATI_SESSION_ID=…</code></div><button class="btn l" id="again" type="button">Nouvelle connexion</button></div>
 </div></div></div></div>
 <footer>© 2026 MARPATI · Cameroun</footer>
 <script>
@@ -160,19 +159,19 @@ $('#go').onclick=async()=>{err('');$('#go').disabled=true;
   $('#h2').textContent=method==='code'?'Votre code de jumelage':'Scannez le QR code';$('#w').classList.remove('hide');$('#cb').classList.add('hide');$('#qb').classList.add('hide');show('v2');poll(j.ticket)
  }catch(e){err(e.message)}finally{$('#go').disabled=false}};
 async function tick(t){try{const r=await fetch('/api/status/'+t);const j=await r.json();
- if(j.status==='connected'){clearInterval(timer);cur=null;localStorage.removeItem('mp_t');localStorage.setItem('mp_sid',j.sessionId);showId(j.sessionId);return}
+ if(j.status==='connected'){clearInterval(timer);cur=null;localStorage.removeItem('mp_t');showDone();return}
  if(j.status==='failed'||j.status==='expired'){clearInterval(timer);cur=null;localStorage.removeItem('mp_t');show('v1');err(j.status==='expired'?'Session expirée. Recommencez.':'La connexion a échoué. Réessayez avec un nouveau code.');return}
  if(j.code){lastCode=j.code;$('#w').classList.add('hide');$('#cb').classList.remove('hide');$('#cd').innerHTML=j.code.split('').map((c,i)=>(i===4?'<i>-</i>':'')+'<span style="animation-delay:'+i*.06+'s">'+c+'</span>').join('')}
  if(j.qr){$('#w').classList.add('hide');$('#qb').classList.remove('hide');$('#qi').src=j.qr}
 }catch{}}
 function poll(t){clearInterval(timer);cur=t;try{localStorage.setItem('mp_t',t)}catch{}tick(t);timer=setInterval(()=>tick(t),2000)}
-function showId(id){$('#sid').textContent=id;$('#env').textContent='MARPATI_SESSION_ID='+id;modal.classList.add('open');document.body.classList.add('lock');show('v3')}
+function showDone(){modal.classList.add('open');document.body.classList.add('lock');show('v3')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)tick(cur)});
-$('#again').onclick=()=>{try{localStorage.removeItem('mp_sid')}catch{}show('v1')};
+try{localStorage.removeItem('mp_sid')}catch{}
+$('#again').onclick=()=>show('v1');
 async function copyTxt(t,btn,label){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch{}a.remove()}btn.textContent='Copié ✔';setTimeout(()=>btn.textContent=label,2000)}
-$('#cp').onclick=()=>copyTxt($('#sid').textContent,$('#cp'),'Copier l’identifiant');
 $('#cpc').onclick=()=>copyTxt(lastCode,$('#cpc'),'Copier le code');
 $('#cd').onclick=()=>copyTxt(lastCode,$('#cpc'),'Copier le code');
-(()=>{try{const t=localStorage.getItem('mp_t'),sid=localStorage.getItem('mp_sid');
- if(t){modal.classList.add('open');document.body.classList.add('lock');$('#h2').textContent='Connexion en cours…';show('v2');poll(t)}else if(sid)showId(sid)}catch{}})();
+(()=>{try{const t=localStorage.getItem('mp_t');
+ if(t){modal.classList.add('open');document.body.classList.add('lock');$('#h2').textContent='Connexion en cours…';show('v2');poll(t)}}catch{}})();
 </script></body></html>
