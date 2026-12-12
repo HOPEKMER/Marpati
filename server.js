@@ -40,7 +40,7 @@ async function connect(t){
             if(!wa?.open)throw new Error('WhatsApp non connecté');
             await send(wa.sock,self,sid);ok=true;
             console.log('[wa] session ID envoyée à',phone.slice(0,5)+'***');
-          }catch(e){console.error('[wa] envoi, essai '+n+'/4 :',e.message)}
+          }catch(e){console.error('[wa] envoi, essai '+n+'/4 :',e.message,e.data??'')}
         }
         if(!ok)throw new Error('session ID non envoyée');
         s.status='connected';
@@ -70,4 +70,4 @@ app.get('/api/status/:t',(req,res)=>{
   res.json({status:s.status,reason:s.reason,qr:s.qr,code:s.code});
 });
 setInterval(()=>{for(const [t,s] of pending)if(Date.now()-s.at>(s.status==='connected'?60:10)*60_000)drop(t,s)},60_000);
-app.listen(process.env.PORT||3000,()=>console.log('MARPATI v2 (envoi de la session ID) : http://localhost:'+(process.env.PORT||3000)));
+app.listen(process.env.PORT||3000,()=>console.log('MARPATI v3 (envoi de la session ID) : http://localhost:'+(process.env.PORT||3000)));
